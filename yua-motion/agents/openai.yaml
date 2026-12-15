@@ -1,0 +1,4 @@
+interface:
+  display_name: "YuaMotion · 动态立绘与壁纸"
+  short_description: "通过 Chrome DevTools MCP 用 Flow 拆图，支持直接制作或跨工具交接 Zipzi 动画"
+  default_prompt: "用 $yua-motion 在同一会话完成动态立绘。按动作确定图层，需拆图时用 Chrome DevTools MCP 操作 Google Flow 的 Nano Banana 3，验证 PSD 后制作 Zipzi 动画和预览。"

@@ -1,0 +1,37 @@
+# Local builds and runtimes
+/runtime/
+/dist/
+/build/
+/SHA256SUMS.txt
+runtime-root.txt
+*.zip
+*.nupkg
+*.exe
+*.dll
+*.pyd
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+# User settings, sessions and project material
+.codex/
+.env
+.env.*
+config.toml
+*.log
+*.lock
+*.zipzi
+*.psd
+*.psb
+*.mp4
+*.webm
+*.wav
+*.mp3
+/workspace/
+/projects/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
