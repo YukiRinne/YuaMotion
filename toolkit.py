@@ -305,8 +305,8 @@ def check(browser=False, as_json=False):
     return int(any(row["state"] == "FAIL" for row in rows))
 
 
-def verify():
-    manifest = ROOT / "SHA256SUMS.txt"
+def verify_entries(manifest, base=None, within=None):
+    base = base or ROOT
     if not manifest.is_file():
         raise RuntimeError(
             "这里是源码目录。请解压 Releases 中的 YuaMotion-Windows-x64.zip 后运行安装。"
@@ -317,17 +317,24 @@ def verify():
     verified = set()
     for line in entries:
         digest, rel = line.split("  ", 1)
-        path = (ROOT / rel).resolve()
-        if not path.is_relative_to(ROOT) or path in verified:
+        path = (base / rel).resolve()
+        if not path.is_relative_to(within or base) or path in verified:
             raise ValueError(rel)
         with path.open("rb") as src:
             if hashlib.file_digest(src, "sha256").hexdigest() != digest:
                 raise RuntimeError("文件校验失败 " + rel)
         verified.add(path)
+    return verified
+
+
+def verify():
+    verified = verify_entries(ROOT / "SHA256SUMS.txt")
+    if ROOT / "bootstrap_runtime.py" in verified and ROOT / "bootstrap/python/python.exe" in verified:
+        verified |= verify_entries(R / "YuaMotion-runtime.sha256", within=R)
     missing = {SKILL / "SKILL.md", NODE, MCP, EDITOR} - verified
     if missing:
         raise RuntimeError("校验清单缺少必需组件")
-    print(f"校验通过，共 {len(entries)} 个文件。")
+    print(f"校验通过，共 {len(verified)} 个文件。")
     return verified
 
 

@@ -17,12 +17,12 @@
 
 ## 快速开始
 
-当前版本仅发布源码，不提供 Windows 一键安装包。下载源码后可直接打开 [YuaMotion.html](YuaMotion.html) 离线生成任务单，或将整个 `yua-motion` 目录复制到 `CODEX_HOME/skills`（默认 `~/.codex/skills`），新开 Codex 会话使用已有工具。
+只需要任务单或技能？下载源码后可直接打开 [YuaMotion.html](YuaMotion.html) 离线生成任务单，或将整个 `yua-motion` 目录复制到 `CODEX_HOME/skills`（默认 `~/.codex/skills`），新开 Codex 会话使用已有工具。
 
-### Windows x64 便携包（暂未公开发布）
+### Windows x64 便携包
 
-1. 如果之后的 Release 附有 **`YuaMotion-Windows-x64.zip`**，下载并完整解压到固定目录，例如 `D:\YuaMotion`。GitHub 的 `Source code` 和 `Code → Download ZIP` 无法代替便携包。
-2. 安装好 Codex 后，双击 **`安装工作流.cmd`**，完成后新开 Codex 会话。需要 Flow 时，用 Chrome 登录 Google Flow，打开项目。需要在编辑器中预览时，双击 **`启动Zipzi.cmd`**。
+1. 在 [GitHub Releases](https://github.com/YukiRinne/YuaMotion/releases) 下载 **`YuaMotion-Windows-x64.zip`**，完整解压到固定目录，例如 `D:\YuaMotion`。另有同名 `.sha256` 校验文件。GitHub 的源码 ZIP 与便携包不同。
+2. 安装好 Codex 后，双击 **`安装工作流.cmd`**。首次安装会在线下载并校验所需组件，之后本地制作无需重复下载。完成后新开 Codex 会话。需要 Flow 时，用 Chrome 登录 Google Flow，打开项目。需要在编辑器中预览时，双击 **`启动Zipzi.cmd`**。
 3. 双击 **`环境检测.cmd`**。在 Codex 中打开自己的素材文件夹，复制下面的指令先试一次。
 
 ```text
@@ -43,10 +43,10 @@
 
 YuaMotion 包含 Codex 技能 **`$yua-motion`**、任务单页面、安装与检测入口，以及 PSD 清点、工程检查、循环导出和视频检查脚本。拆图方案、骨骼权重和动作曲线由助手按素材制作，实际效果需要结合极限姿态和预览判断。
 
-本地便携版使用 Zipzi 编辑器和 SDK、Python、Node.js、Chrome DevTools MCP 与 FFmpeg；这些运行时不在源码发行版内。单轮脚本按工程原有帧率输出无声 H.264 MP4。新作可直接按 60 FPS 制作，4 秒一轮对应 240 帧。透明输出、音乐版与多镜头合成需另外指定。
+便携包把 Python、Zipzi、Node.js、Chrome DevTools MCP 和视频工具放在同一目录；不要求全局安装 Python 或 Node.js。单轮脚本按工程原有帧率输出无声 H.264 MP4。新作可直接按 60 FPS 制作，4 秒一轮对应 240 帧。透明输出、音乐版与多镜头合成需另外指定。
 
 ## 源码与许可
 
 直接打开仓库里的 [YuaMotion.html](YuaMotion.html) 即可在本地生成任务单。构建 Windows 包、运行测试及发布前检查见[维护指南](docs/release.md)。
 
-YuaMotion 自有代码和文档采用 [MIT 许可证](LICENSE)。第三方组件各自适用其许可证。已定位 [Zipzi Editor 0.8.0-alpha.2 的上游二进制及对应源码包](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.8.0-alpha.2)。旧 Windows 便携包内的 FFmpeg 构建及 OpenCV 随附的视频解码库尚未完成对应源码与分发核对，因此本项目暂不公开分发该包。组件清单和上游入口见[第三方说明](THIRD_PARTY_NOTICES.md)。
+YuaMotion 自有代码和文档采用 [MIT 许可证](LICENSE)。第三方组件各自适用其许可证。已定位 [Zipzi Editor 0.8.0-alpha.2 的上游二进制及对应源码包](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.8.0-alpha.2)。公开便携包不再重新分发 FFmpeg 和 OpenCV 的视频二进制：首次安装从上游直接获取，经 SHA-256 校验后解压到本机。组件清单和上游入口见[第三方说明](THIRD_PARTY_NOTICES.md)。

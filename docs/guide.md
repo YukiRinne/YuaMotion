@@ -4,10 +4,10 @@
 
 ## 安装与检查
 
-**当前 Release 仅含源码。** 可直接打开离线任务单，或参照[从源码使用](release.md#从源码使用)安装技能并复用已有工具。下面的命令和双击安装步骤仅适用于已有完整便携包的用户，不适用于 GitHub 的源码 ZIP。
+源码可直接打开离线任务单，或参照[从源码使用](release.md#从源码使用)安装技能并复用已有工具。以下步骤使用 Windows 便携包，第一次安装需要联网。
 
-1. 下载 Releases（若有便携包附件）中的 `YuaMotion-Windows-x64.zip`，右键全部解压。打开包含 `toolkit.py`、`runtime` 和 `yua-motion` 的目录。尽量用短路径，保留整个目录。
-2. 双击 `安装工作流.cmd`。看到“技能已安装到”后，重新打开 Codex 会话，输入 `$yua-motion`。若列表未刷新，重启 Codex。
+1. 从 [GitHub Releases](https://github.com/YukiRinne/YuaMotion/releases) 下载 `YuaMotion-Windows-x64.zip`，右键全部解压。打开包含 `toolkit.py`、`bootstrap` 和 `yua-motion` 的目录。尽量用短路径，保留整个目录。
+2. 双击 `安装工作流.cmd`。首次安装会下载到临时目录、校验 SHA-256，再建立包内的 `runtime`。看到“技能已安装到”后，重新打开 Codex 会话，输入 `$yua-motion`。若列表未刷新，重启 Codex。
 3. 需要在线拆图时，在 Google Chrome 登录 [Google Flow](https://flow.google.com/)，进入目标项目。确认账号能使用 Nano Banana 3。已有 PSD 可跳过。
 4. 想在编辑器里看时间轴时，双击 `启动Zipzi.cmd`。已经开着的编辑器可以继续用。只检查工程或离线渲染不必开编辑器。
 5. 运行 `环境检测.cmd`。检查会读取 Chrome 标签列表和最多三个已打开的 Flow 页面快照。Chrome 如提示连接，确认请求来源后再允许。只检查本地组件可在包根目录运行以下命令。
@@ -21,7 +21,7 @@
 | Zipzi 离线引擎 OK，编辑器连接 INFO | 可以离线制作。需要实时预览再启动编辑器 |
 | 包内 MCP OK，Chrome 连接 WARN | 本地服务能启动。检查 Chrome 是否已打开并允许当前 MCP 连接 |
 | Flow 页面可见，模型 INFO | 打开图片生成设置，核对实际模型、画幅、张数、分辨率及消耗 |
-| 校验失败或找不到 runtime | 确认下载的是 Windows 完整包，重新解压到空目录，避免混入旧文件 |
+| 校验失败或找不到 runtime | 确认下载的是 Windows 便携包，重新解压到空目录并运行安装；网络错误时可重试 |
 
 安装器默认写入用户目录下的 `.codex/skills/yua-motion`。设置了 `CODEX_HOME` 时使用该目录。它会保留现有 Chrome DevTools MCP 配置，缺少时添加包内配置。修改已有文件前的备份位于同一 Codex 目录的 `backups` 下。详见[检测命令](../yua-motion/references/environment.md)。
 

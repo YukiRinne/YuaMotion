@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "python",
+    "name": "python-3.14.10-embed-amd64.zip",
+    "url": "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
+    "sha256": "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"
+  },
+  {
+    "kind": "node",
+    "name": "node-v24.21.0-win-x64.zip",
+    "url": "https://nodejs.org/dist/v24.21.0/node-v24.21.0-win-x64.zip",
+    "sha256": "158f7685b44de51f6c0df1d153526cbcd3e1bc739a8dfc607721cef75de9e541"
+  },
+  {
+    "kind": "editor",
+    "name": "Zipzi.Editor-0.8.0-alpha.2-windows-x86_64-alpha-full.nupkg",
+    "url": "https://github.com/getzipzi/zipzi-2d/releases/download/v0.8.0-alpha.2/Zipzi.Editor-0.8.0-alpha.2-windows-x86_64-alpha-full.nupkg",
+    "sha256": "43224b919fd10e9da6951c0527319e7a8649eea0f9c285a74d29cd747de32ac0"
+  },
+  {
+    "kind": "mcp",
+    "name": "chrome-devtools-mcp-1.16.0.tgz",
+    "url": "https://registry.npmjs.org/chrome-devtools-mcp/-/chrome-devtools-mcp-1.16.0.tgz",
+    "sha256": "b83831e37c504c01b1d64ca030f05d6a2858f6f8518807a134f0174ee791aac5"
+  },
+  {
+    "kind": "wheel",
+    "name": "zipzi-0.8.0a2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/e8/62/837105afb717535d173a05dc620f58735a0cb34926258f5a9a8ae52e3dce/zipzi-0.8.0a2-py3-none-any.whl",
+    "sha256": "98ad13c20d68bc6cd9c5ba7d17160b68bed402e0ecc101f377a9f7aa2af0ffac"
+  },
+  {
+    "kind": "wheel",
+    "name": "zipzi_native-0.8.0a2-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/23/4b/07bb3d428a24ee8875c6e794092a9d760d64c4ccb6d430f60cf5180354d6/zipzi_native-0.8.0a2-cp314-cp314-win_amd64.whl",
+    "sha256": "ac8b5730334581d854c9322d1e60c0a41fd3a62e943ff735f4295227b9ce49cc"
+  },
+  {
+    "kind": "wheel",
+    "name": "opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/26/d1/a52c8d8e1cecf86725930170dfba1c7c1f59674ac8f131e96583aa41433d/opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+    "sha256": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa"
+  },
+  {
+    "kind": "wheel",
+    "name": "imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl",
+    "sha256": "02fa47c83703c37df6bfe4896aab339013f62bf02c5ebf2dce6da56af04ffc0a"
+  },
+  {
+    "kind": "wheel",
+    "name": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/74/e2/494516771374b43060c1b778b371cba53d576abd3aee1275eecd73896e3b/numpy-2.5.5-cp314-cp314-win_amd64.whl",
+    "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710"
+  },
+  {
+    "kind": "wheel",
+    "name": "pillow-13.0.0-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/50/e2/7ad17747517e4c813dca78257d6bb593466f8231baf1384bc98d92745edb/pillow-13.0.0-cp314-cp314-win_amd64.whl",
+    "sha256": "f7cbb7a64e7ec664775195e4f81923bc8a93d9451b963f844e59118f63147a7a"
+  },
+  {
+    "kind": "wheel",
+    "name": "psd_tools-1.28.0-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/c4/36/64dfac40022ed2a61aaf0f4e72fdddc1b8f7ed9218879ea108992fce6722/psd_tools-1.28.0-cp314-cp314-win_amd64.whl",
+    "sha256": "0848e291ec4065cf08b7bcfc4fe985f7bd0d7e9ac0e929e66db4e34b079ad9c4"
+  },
+  {
+    "kind": "wheel",
+    "name": "attrs-26.1.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+  }
+]

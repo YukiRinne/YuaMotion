@@ -1,6 +1,6 @@
 @echo off
 if not exist "%~dp0runtime\python\python.exe" (
-  echo YuaMotion - Download and extract YuaMotion-Windows-x64.zip from Releases first.
+  echo YuaMotion - Extract the portable ZIP and run the installation command first.
   pause
   exit /b 1
 )
