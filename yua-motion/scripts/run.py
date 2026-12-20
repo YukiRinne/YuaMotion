@@ -13,6 +13,8 @@ HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
 LOCAL = HOME / "toolkits/yua-motion"
 TOOLS = {
     "psd": "inspect_psd.py",
+    "motion": "motion_lab.py",
+    "reference": "reference.py",
     "rig": "inspect_rig.py",
     "render": "render_loop.py",
     "video": "check_loop.py",
@@ -77,6 +79,10 @@ def doctor():
             ready.append(name)
         except Exception as error:  # noqa: BLE001 - report independent native libraries
             failures[name] = f"{type(error).__name__}: {error}"
+    if "rig" in ready:
+        ready.append("motion")
+    if "video" in ready:
+        ready.append("reference")
     if "rig" in ready and "ffmpeg" in ready:
         ready.append("render")
     print(

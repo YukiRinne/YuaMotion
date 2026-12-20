@@ -43,3 +43,22 @@ $out = 'D:/MyArt'
 | 长发立绘 Breeze | 53 骨、34 网格、33 个 60 Hz 物理约束。4 秒 240 帧。0 与 T 几何相同，接缝前、中、后最大顶点步长约 1.81、1.81、2.08 | 编码视频接缝差值 1.44，略高于片内最大 1.33，结合局部和连播判断 |
 | 飘带立绘 loop_physics | 烘焙版 92 骨、39 网格、0 实时约束。4 秒 120 帧，接缝步长约 6.45 | 要调物理，改 live 版并重烘 |
 | 正立背手 Spring bounce | 17 骨、12 网格、7 个 60 Hz 约束，时间轴约 29.97 FPS。短循环 33 帧，跨缝步长为 0 | 检查是否有意停拍。另有 Reference timing 动作，不能混作同一片段 |
+
+## 动作验收和返修
+
+由 Codex 在素材目录调用。输出用新的文件名，失败时检查报告或错误信息。多动作工程加 `--loop` 指定循环。帧号从 0 开始。
+
+```powershell
+& $py -B -X utf8 $run motion original.zipzi --report audit.json
+& $py -B -X utf8 $run motion original.zipzi --optimize --substeps 2 --protect 手掌 --protect 脸 --output slim.zipzi --report fit.json
+& $py -B -X utf8 $run motion edited.zipzi --against original.zipzi --protect 手掌 --report diff.json
+& $py -B -X utf8 $run motion edited.zipzi --against original.zipzi --restore auto --protect 手掌 --output repaired.zipzi --report repair.json
+& $py -B -X utf8 $run reference original.mp4 --compare slim.mp4 --sheet worst.png --report pixels.json
+& $py -B -X utf8 $run reference shot.mp4 --arm 720 300 630 440 815 420 --joint-radii 40 55 40 --report arm.json
+```
+
+- **网格检查**　需要 Zipzi 和 NumPy。逐帧采样可见网格及周期终点，2 倍采样还查半帧。检查三角形有向面积、边长变化、刚体拟合残差、接缝和二阶差分峰值。翻转或塌缩按三角形和采样时刻累计，静态退化三角形单独列出。用 chains 查看影响骨骼及父链。飘发、衣物和有意镜像需结合画面判断。长片内存随帧数和顶点数增加。
+- **精简与对照**　只合并骨骼平移和旋转的部分连续曲线，保留两端段落、方向变化和停顿。默认拟合容差 0.003，平移放宽十倍。对照需同源工程、相同帧率、可见性和拓扑。回读后所有可见顶点偏差上限默认 0.5 个模型单位，受保护网格 0.2，用 --max-error 和 --protected-error 调整。--protect 用唯一网格全名，可重复。保护约束相对于基准的额外位移。精简仅在键数降低且通过检查时另存。
+- **返修**　仅在明确要恢复已知正确版本的动作时使用。auto 要求只有一条标量轨道发生变化，且对应骨骼在峰值网格的影响链上。也可用 --restore 指定骨骼名，恢复该骨骼全部有差异的标量曲线。要求无翻转、整体峰值下降、保护部件峰值不增加且误差在限内。无法确定意图时保留两版并报告。
+- **画面对照**　用相同构图、帧率、分辨率和时长渲染两版恒定帧率视频。OpenCV 解码后计算逐帧 BGR 平均绝对差和相邻帧变化量之差。可用 --roi 左 上 宽 高 检查局部。最差帧图从左到右为基准、候选、最大通道差放大 8 倍的热图。压缩也会造成差异，另用 video 检查循环接缝。
+- **视频参考**　固定机位、单镜头，按首帧左上原点填写肩、肘、腕的像素坐标。取样半径要避开背景和其他部件。双向光流跟踪，最多插补连续 3 帧的内部缺口。连续丢失超限或末帧缺失时停止输出角度。平滑轨迹按中位骨长解两段 IK，输出上臂世界角和前臂相对角，逆时针为正。检查 missing、肘部拟合误差、腕部不可达距离和漂移。先扣除父骨骼旋转及绑定姿态再用于制作，不直接写回工程。

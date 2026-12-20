@@ -144,6 +144,52 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(wrong["timing_matches"])
         self.assertFalse(list(self.work.glob(".yuamotion-*")))
 
+    def test_audit_copy(self):
+        make_loop(self.project, ["loop"])
+        before = self.project.read_bytes()
+        result = self.tool("motion", self.project.name, "--report", "test.json")
+        self.assertEqual(result["flips"], 0)
+        self.assertEqual(before, self.project.read_bytes())
+        self.tool("motion", self.project.name, "--report", "test.json", expect=2)
+
+    def test_compare_geometry(self):
+        import motion_lab as lab
+        import numpy as np
+
+        tri = np.array([[0, 1, 2]])
+        x = np.array([[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]])
+        self.assertLess(lab.area(x, tri[:, ::-1]).item(), 0)
+        a = ({1: x}, {1: tri})
+        b = ({1: x + [3.0, 4.0]}, {1: tri})
+        meshes = {1: {"name": "hand"}}
+        self.assertEqual(lab.compare(a, b, meshes, 1, ["hand"])["protected_error"], 5.0)
+        with self.assertRaises(ValueError):
+            lab.compare(a, b, meshes, 1, ["face"])
+        b[0][1][:] = np.nan
+        with self.assertRaises(ValueError):
+            lab.compare(a, b, meshes, 1, [])
+
+    def test_curve_and_ik(self):
+        import numpy as np
+        from motion_lab import reduce_curve
+        from reference import solve
+        from zipzi import values as v
+
+        points = [v.MotionPoint(time=i, value=i) for i in range(9)]
+        for stepped in (False, True):
+            curve = v.ScalarCurve(
+                initial=points[0],
+                segments=tuple(
+                    v.ScalarSegment(end=p, stepped=stepped) for p in points[1:]
+                ),
+            )
+            out = reduce_curve(curve, 1e-5)
+            self.assertEqual(len(out.segments), 8 if stepped else 3)
+            self.assertEqual(out.segments[-1], curve.segments[-1])
+        ik = solve(np.array([[[0.0, 0.0], [1.0, 0.0], [1.0, -1.0]]]))
+        self.assertAlmostEqual(ik["forearm_local_deg"][0], 90.0)
+        self.assertAlmostEqual(ik["elbow_fit_px"][0], 0.0)
+
     def test_ambiguous_loop_requires_selection(self):
         make_loop(self.project, ["A", "B"])
         self.tool(*self.render, expect=2)

@@ -36,6 +36,8 @@ FILES = (
     "yua-motion/scripts/runtime_setup.py",
     "yua-motion/scripts/upstream-lock.json",
     "yua-motion/scripts/inspect_psd.py",
+    "yua-motion/scripts/motion_lab.py",
+    "yua-motion/scripts/reference.py",
     "yua-motion/scripts/inspect_rig.py",
     "yua-motion/scripts/check_loop.py",
     "yua-motion/scripts/render_loop.py",
