@@ -6,8 +6,8 @@ YuaMotion 自有代码和文档采用 [MIT](LICENSE)。公开 Windows ZIP 只分
 
 | 组件 | 对应版本、源码与许可入口 |
 | --- | --- |
-| Zipzi Editor 0.8.0-alpha.2 | [官方同版本发行](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.8.0-alpha.2) 同时提供 Windows 包和具名 source.tar.gz。BUILD-INFO 指向 [固定提交](https://github.com/getzipzi/zipzi-2d/tree/8a5b0d43d8a4b453ef90085cd32a1ca79a839674)；编辑器是 GPL-3.0-only，其他组件和依赖以该版本 LICENSING.md 及 THIRD_PARTY_NOTICES.md 为准。 |
-| Zipzi SDK / zipzi-native 0.8.0a2 | [SDK](https://pypi.org/project/zipzi/0.8.0a2/#files) / [native](https://pypi.org/project/zipzi-native/0.8.0a2/#files) 的 wheel 和同版源码包，保留各自 .dist-info 内的许可文件。 |
+| Zipzi Editor 0.9.0-alpha.2 | [官方同版本发行](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.9.0-alpha.2) 同时提供 Windows 包和具名 source.tar.gz。BUILD-INFO 指向 [固定提交](https://github.com/getzipzi/zipzi-2d/tree/e480048a21ab7c6371ae5d2e57e5a55f752f0989)；编辑器是 GPL-3.0-only，其他组件和依赖以该版本 LICENSING.md 及 THIRD_PARTY_NOTICES.md 为准。 |
+| Zipzi SDK / zipzi-native 0.9.0a2 | [SDK](https://pypi.org/project/zipzi/0.9.0a2/#files) / [native](https://pypi.org/project/zipzi-native/0.9.0a2/#files) 的 wheel 和同版源码包，保留各自 .dist-info 内的许可文件。 |
 | Chrome DevTools MCP 1.16.0 | [npm 原包](https://www.npmjs.com/package/chrome-devtools-mcp/v/1.16.0) 对应 [源码提交](https://github.com/ChromeDevTools/chrome-devtools-mcp/commit/8c6159ed34145b0010343e89996c508dbfbdabec)。校验了 npm 发布的 SHA-512，再把该原包的 SHA-256 固定到锁文件；保留 Apache-2.0 及包内声明。 |
 | Node.js 24.21.0 | [官方版本目录](https://nodejs.org/dist/v24.21.0/) 中的 Windows ZIP、源码包与官方 SHA-256 清单。只在用户本机提取 node.exe 和原始 LICENSE。 |
 | Pillow 13.0.0、NumPy 2.5.5、psd-tools 1.28.0、attrs 26.1.0 | [Pillow 源码](https://pypi.org/project/Pillow/13.0.0/#files)、[NumPy 源码](https://pypi.org/project/numpy/2.5.5/#files)、[psd-tools v1.28.0 源码](https://github.com/psd-tools/psd-tools/tree/v1.28.0)、[attrs 源码](https://pypi.org/project/attrs/26.1.0/#files)；运行时保留对应 wheel 的声明。 |

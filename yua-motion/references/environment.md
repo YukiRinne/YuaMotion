@@ -2,6 +2,10 @@
 
 从本次读取的 SKILL.md 所在目录定位脚本。保持用户项目为工作目录，使用绝对脚本路径。无需复制素材到技能目录。只规划动作、写建议或交接时不检测环境。
 
+## 版本兼容
+
+用 doctor 的 versions 字段确认实际选用的 zipzi 和 zipzi-native。本版锁定 0.9.0a2，编辑器为 0.9.0-alpha.2。更新技能不会替换原有运行时。旧工程先留副本，新版写出的 v48 工程无法用 0.8.0-alpha.2 及更早版本打开。含旧骨骼附件的开发版 v25–v37 工程需用原构建版本处理，详见[上游说明](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.9.0-alpha.2)。
+
 ## 独立技能与源码
 
 1. 用可用的 Python 3.11+ 执行 `python -B -X utf8 "<技能目录>/scripts/run.py" doctor`。启动器依次查找技能旁的 `runtime-root.txt` 指向的便携包、仓库自带运行时、`CODEX_HOME/toolkits/yua-motion`、`CODEX_HOME/toolkits/zipzi-live-art`，最后使用启动它的解释器。`CODEX_HOME` 默认是 `~/.codex`。没有系统 Python 时，直接使用上述位置的 `runtime/python/python.exe` 启动脚本。
@@ -52,7 +56,7 @@ $py = './runtime/python/python.exe'
 
 ## 完成首次安装后的运行时
 
-- `runtime/zipzi_tools/editor/lib/app/zipzi-editor.exe` 为 Zipzi 编辑器 0.8.0-alpha.2，保留原目录结构、构建信息与许可文件。对应 [Zipzi 源代码版本](https://github.com/getzipzi/zipzi-2d/tree/8a5b0d43d8a4b453ef90085cd32a1ca79a839674)。旧工程在副本上打开和保存。
-- `runtime/python` 内含 CPython 3.14.10、Zipzi SDK 与 native 0.8.0a2、Pillow、psd-tools、NumPy、OpenCV 和 imageio-ffmpeg。使用工程原生画面输出。检查与单轮导出示例见 [本机工具](checks.md)。
+- `runtime/zipzi_tools/editor/lib/app/zipzi-editor.exe` 为 Zipzi 编辑器 0.9.0-alpha.2，保留原目录结构、构建信息与许可文件。对应 [Zipzi 源代码版本](https://github.com/getzipzi/zipzi-2d/tree/e480048a21ab7c6371ae5d2e57e5a55f752f0989)。旧工程在副本上打开和保存。
+- `runtime/python` 内含 CPython 3.14.10、Zipzi SDK 与 native 0.9.0a2、Pillow、psd-tools、NumPy、OpenCV 和 imageio-ffmpeg。使用工程原生画面输出。检查与单轮导出示例见 [本机工具](checks.md)。
 - `runtime/node` 和 `runtime/chrome-devtools-mcp` 内含 Node.js 24.21.0 和 Chrome DevTools MCP 1.16.0。启动参数开启自动连接并关闭用量统计和 CrUX 查询。不需要 npx 在线拉包。
 - Chrome、Codex、Flow 账号、浏览器用户数据和项目素材需要在使用端自行提供。包内不保存个人登录状态或 Codex 配置。

@@ -8,6 +8,10 @@
 
 [动作验收](yua-motion/references/checks.md#动作验收和返修)支持检查网格翻转、沿绑定链定位偏差、精简骨骼曲线和按基准恢复轨道。也可以从固定机位视频估算肩肘腕轨迹和两段骨骼的角度，供制作时参考。
 
+## 升级 Zipzi
+
+本版使用 [Zipzi 0.9.0-alpha.2](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.9.0-alpha.2) 和 Python SDK / native 0.9.0a2。**保存会写入 v48 工程格式，0.8.0-alpha.2 及更早版本无法打开。** 请保留旧工程，另存副本。更新技能会复用已有环境，升级制作工具请将新版 Windows 包解压到新目录后安装，用 `doctor` 核对实际版本。
+
 ## 在 Codex 里开始
 
 **已下载仓库**　用 Codex 打开项目根目录，附上素材或给出路径，直接说“用 YuaMotion 把这张立绘做成循环壁纸”。[仓库入口](AGENTS.md) 会引导 Codex 读取[技能](yua-motion/SKILL.md)，当前会话就能开始。
@@ -40,4 +44,4 @@
 
 ## 许可
 
-YuaMotion 自有代码和文档采用 [MIT 许可证](LICENSE)。第三方组件各自适用其许可证。已定位 [Zipzi Editor 0.8.0-alpha.2 的上游二进制及对应源码包](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.8.0-alpha.2)。公开便携包不再重新分发 FFmpeg 和 OpenCV 的视频二进制：首次安装从上游直接获取，经 SHA-256 校验后解压到本机。组件清单和上游入口见[第三方说明](THIRD_PARTY_NOTICES.md)。
+YuaMotion 自有代码和文档采用 [MIT 许可证](LICENSE)。第三方组件各自适用其许可证。已定位 [Zipzi Editor 0.9.0-alpha.2 的上游二进制及对应源码包](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.9.0-alpha.2)。公开便携包不再重新分发 FFmpeg 和 OpenCV 的视频二进制：首次安装从上游直接获取，经 SHA-256 校验后解压到本机。组件清单和上游入口见[第三方说明](THIRD_PARTY_NOTICES.md)。

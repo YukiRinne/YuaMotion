@@ -13,9 +13,9 @@
   },
   {
     "kind": "editor",
-    "name": "Zipzi.Editor-0.8.0-alpha.2-windows-x86_64-alpha-full.nupkg",
-    "url": "https://github.com/getzipzi/zipzi-2d/releases/download/v0.8.0-alpha.2/Zipzi.Editor-0.8.0-alpha.2-windows-x86_64-alpha-full.nupkg",
-    "sha256": "43224b919fd10e9da6951c0527319e7a8649eea0f9c285a74d29cd747de32ac0"
+    "name": "Zipzi.Editor-0.9.0-alpha.2-windows-x86_64-alpha-full.nupkg",
+    "url": "https://github.com/getzipzi/zipzi-2d/releases/download/v0.9.0-alpha.2/Zipzi.Editor-0.9.0-alpha.2-windows-x86_64-alpha-full.nupkg",
+    "sha256": "f565bf664a1a3e0f88ca4e91c8a10f1d0b77e4bfa6428ca93d6d81789b013e2b"
   },
   {
     "kind": "mcp",
@@ -25,15 +25,15 @@
   },
   {
     "kind": "wheel",
-    "name": "zipzi-0.8.0a2-py3-none-any.whl",
-    "url": "https://files.pythonhosted.org/packages/e8/62/837105afb717535d173a05dc620f58735a0cb34926258f5a9a8ae52e3dce/zipzi-0.8.0a2-py3-none-any.whl",
-    "sha256": "98ad13c20d68bc6cd9c5ba7d17160b68bed402e0ecc101f377a9f7aa2af0ffac"
+    "name": "zipzi-0.9.0a2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/04/17/044e8e7d1f8a8d69af12cb856574f9d87f6fdff62311bcd4a3cadadef4e6/zipzi-0.9.0a2-py3-none-any.whl",
+    "sha256": "603201293db7fc5b639dbe3b406bc490afc86747c99960ac05f23242861500a5"
   },
   {
     "kind": "wheel",
-    "name": "zipzi_native-0.8.0a2-cp314-cp314-win_amd64.whl",
-    "url": "https://files.pythonhosted.org/packages/23/4b/07bb3d428a24ee8875c6e794092a9d760d64c4ccb6d430f60cf5180354d6/zipzi_native-0.8.0a2-cp314-cp314-win_amd64.whl",
-    "sha256": "ac8b5730334581d854c9322d1e60c0a41fd3a62e943ff735f4295227b9ce49cc"
+    "name": "zipzi_native-0.9.0a2-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/04/32/021feb2ad7f96e8c7359d4dadd790c67cd7753cee4d0dd3338aeeef0f29c/zipzi_native-0.9.0a2-cp314-cp314-win_amd64.whl",
+    "sha256": "18dc5d50c1b47af935811bc017aec608f01db03b25760f6919e8912895c39a9b"
   },
   {
     "kind": "wheel",

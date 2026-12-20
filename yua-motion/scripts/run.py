@@ -42,9 +42,15 @@ def interpreter():
 def doctor():
     """Run inside the selected interpreter, independently of Chrome and the editor."""
 
+    from importlib.metadata import version
+
+    versions = {}
+
     def engine():
         import zipzi
 
+        for package in ("zipzi", "zipzi-native"):
+            versions[package] = version(package)
         with zipzi.local() as rt:
             rt.sessions.list()
 
@@ -87,7 +93,12 @@ def doctor():
         ready.append("render")
     print(
         json.dumps(
-            {"python": sys.executable, "ready": ready, "errors": failures},
+            {
+                "python": sys.executable,
+                "ready": ready,
+                "errors": failures,
+                "versions": versions,
+            },
             ensure_ascii=False,
         )
     )
