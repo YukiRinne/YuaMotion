@@ -1,30 +1,31 @@
 # 本机工具与实测
 
-三支检查脚本只读输入并输出 JSON，另有一支单轮视频导出脚本。工程脚本在临时目录打开副本，不接管用户的编辑器。以下 PowerShell 示例使用 [工具包的便携环境](environment.md)。在解压后的 YuaMotion 根目录执行，将工作目录、文件名、动画名称和分辨率换成实际值。
+从当前 SKILL.md 所在目录定位 `scripts/run.py`。它只负责选择[运行环境](environment.md)并调用对应脚本，保留当前工作目录、参数和退出码。已有工程和 PSD 在原目录读取，工程在临时副本中打开。以下示例适用于 PowerShell，按实际情况替换技能路径和素材名。
 
 ```powershell
-$skill = './yua-motion'
-$py = './runtime/python/python.exe'
+$run = 'D:/YuaMotion/yua-motion/scripts/run.py'
+$py = 'python'
 $out = 'D:/MyArt'
-& $py -B -X utf8 "$skill/scripts/inspect_psd.py" "$out/character.psd"
-& $py -B -X utf8 "$skill/scripts/inspect_psd.py" "$out/character.psd" --pair 4 22 --pair 4 23
-& $py -B -X utf8 "$skill/scripts/inspect_rig.py" "$out/character.zipzi" --loop Breeze
-& $py -B -X utf8 "$skill/scripts/check_loop.py" "$out/Breeze_native.mp4" --fps 60 --seconds 4
+& $py -B -X utf8 $run psd "$out/character.psd"
+& $py -B -X utf8 $run psd "$out/character.psd" --pair 4 22 --pair 4 23
+& $py -B -X utf8 $run rig "$out/character.zipzi" --loop Breeze
+& $py -B -X utf8 $run video "$out/Breeze_native.mp4" --fps 60 --seconds 4
 ```
 
 - **PSD**　Python 3.11+，psd-tools、NumPy。读 SHA256、画布、从底到顶的叶层、组路径、有效可见性、边界、蒙版和同名提醒。先查本次报告的 ID，再选一对可能重复的部件。按单层独立渲染的 Alpha ≥ 32 计算交集、各自被覆盖比例和交并比，可用 --threshold 调整。不反映全部父组混合和最终遮挡，不检查线稿语义。不要把所有相交区抠掉。
 - **工程**　使用已装 zipzi 的解释器。省略 --loop 可列动作名和 ID，再按名称或 ID 取边界五个时刻。报告含物理约束数量、频率、动画帧率、周期、端点几何是否相同、相邻最大顶点步长和可见对象变化数。步长比较仅包含相邻两帧都可见的同一网格。检查不覆盖内部每帧、渲染颜色或速度方向。外链贴图工程注意副本可能缺少依赖。
-- **视频**　内置 OpenCV 和 NumPy。输入恒定帧率的单轮成片，支持 --fps 30000/1001 与 --roi X Y W H。按解码数量及帧率判定 timing_matches，不符时返回 1。跨接缝的平均绝对 BGR 差值仅辅助筛查，不能判断透明通道、音频、运动方向或主观流畅度。多轮、音乐成片和可变帧率素材另外核时间戳。
-- 工具包已带 FFmpeg。用 `& $py -B -X utf8 -c "import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())"` 读取可执行文件路径。
+- **视频**　内置 OpenCV 和 NumPy。输入恒定帧率的单轮成片，支持 --fps 30000/1001 与 --roi X Y W H。同时给出 --fps 和 --seconds 时按解码帧数及帧率判定 timing_matches，不符时返回 1。两者都省略则只测量，timing_matches 为 null。跨接缝的平均绝对 BGR 差值仅辅助筛查，不能判断透明通道、音频、运动方向或主观流畅度。多轮、音乐成片和可变帧率素材另外核时间戳。
+- 工具包已带 FFmpeg。将 $py 切换为 doctor 返回的解释器后，用 `& $py -B -X utf8 -c "import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())"` 读取可执行文件路径。
 
 ## 按 Zipzi 动画帧率导出单轮视频
 
-先从工程报告选择循环动作名称、画布与取景范围。示例假定工程含名为 Breeze 的循环。输出必须为新路径，脚本只在临时副本上渲染。
+先从工程和素材核对画布与取景范围。只有一个循环可省略 --loop。多个循环按名字或 ID 精确选择，同名时用 ID。输出必须为新路径，脚本只在临时副本上渲染。
 
 ```powershell
-& $py -B -X utf8 "$skill/scripts/render_loop.py" "$out/character.zipzi" "$out/Breeze_native.mp4" --loop Breeze --size 1920 1080
-& $py -B -X utf8 "$skill/scripts/check_loop.py" "$out/Breeze_native.mp4" --fps 60 --seconds 4
+& $py -B -X utf8 $run render "$out/character.zipzi" "$out/Breeze_native.mp4" --loop Breeze --size 1920 1080 --verify
 ```
+
+`--verify` 在写入最终 MP4 前解码，核对尺寸、帧率与工程的循环帧数，输出 JSON。实际画面是否按预期运动还要抽帧检查。想手动核对时，用工程报告里的 frames_per_period 和实际帧率推算时长，避免把最后一键当成周期。比如 30 FPS 的 31 帧循环可传 `--seconds 31/30`。如果 all_frames_identical 为真，整段解码画面相同，即使 timing_matches 为真也要核查动作绑定、取景和可见性。
 
 每帧直接取自工程，导出 H.264 无声 MP4。默认视口以模型原点为中心，宽高与 --size 一致。原画布和输出尺寸不一致时按模型坐标指定 --roi 左 下 右 上。例如 1752×2336 全画布预览可用 --size 438 584 --roi -876 -1168 876 1168。只支持循环动画，保留工程中原有的停拍。需要透明或带音乐时另按 [导出说明](animation.md) 处理。
 

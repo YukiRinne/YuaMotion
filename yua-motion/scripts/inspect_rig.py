@@ -4,13 +4,16 @@ import argparse
 import json
 import math
 import shutil
-import tempfile
+import sys
 from collections import Counter
 from pathlib import Path
 
 import zipzi
 from zipzi import values as v
 from zipzi.docs.recipes import read_all
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from workdir import scratch_directory
 
 
 def check_boundary(session, motion):
@@ -108,8 +111,8 @@ def main():
         "--loop", help="exact loop name or ID to sample around its boundary"
     )
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="zipzi-audit-") as folder:
-        path = Path(folder) / "copy.zipzi"
+    with scratch_directory() as folder:
+        path = folder / "copy.zipzi"
         shutil.copyfile(args.project, path)
         with zipzi.local(observation_texture_rgba_bytes=268435456) as rt:
             session = rt.sessions.create()

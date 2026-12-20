@@ -1,10 +1,11 @@
 """Render one native Zipzi loop at the motion's own frame rate. H.264 MP4, no audio."""
 
 import argparse
+import json
 import math
 import shutil
 import subprocess
-import tempfile
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -12,6 +13,9 @@ import imageio_ffmpeg
 import zipzi
 from zipzi import values as v
 from zipzi.docs.recipes import observation_packets, read_all
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from workdir import scratch_directory
 
 
 def find_loop(s, name):
@@ -21,7 +25,7 @@ def find_loop(s, name):
         result = s.query(v.QueryMotionSummaries(offset=offset, limit=8)).value
         for r in result["records"]:
             clip = r["value"]
-            if name in (clip["id"], clip["name"]) and clip["looping"]:
+            if clip["looping"] and (name is None or name in (clip["id"], clip["name"])):
                 matches.append(clip)
         offset = result["next_offset"]
     if len(matches) != 1:
@@ -105,14 +109,19 @@ def render(s, clip, args, out):
             enc.stdin.close()
         if enc.wait() != 0:
             raise RuntimeError("FFmpeg encoding failed")
-    print(f"{clip['name']}: {n} frames @ {rate} FPS, {w}x{h}")
+    return n, rate
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("project", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("--loop", required=True)
+    p.add_argument("--loop", help="Exact name or ID. Optional with one looping motion")
+    p.add_argument(
+        "--verify",
+        action="store_true",
+        help="Decode and compare timing with the native motion, emitting JSON",
+    )
     p.add_argument(
         "--size", type=int, nargs=2, required=True, metavar=("WIDTH", "HEIGHT")
     )
@@ -126,9 +135,12 @@ def main():
         p.error("Width and height must be positive and even")
     if args.roi and not (args.roi[0] < args.roi[2] and args.roi[1] < args.roi[3]):
         p.error("Invalid ROI")
-    with tempfile.TemporaryDirectory(dir=args.output.parent) as folder:
-        src = Path(folder) / "copy.zipzi"
-        tmp = Path(folder) / "loop.mp4"
+    if args.verify:
+        from check_loop import inspect_video
+
+    with scratch_directory(args.output.parent) as folder:
+        src = folder / "copy.zipzi"
+        tmp = folder / "loop.mp4"
         shutil.copyfile(args.project, src)
         with zipzi.local(observation_texture_rgba_bytes=268435456) as rt:
             s = rt.sessions.create()
@@ -136,10 +148,28 @@ def main():
                 diagnostics = job.wait(timeout=90)["diagnostics"]
             if diagnostics:
                 raise RuntimeError(str(diagnostics))
-            render(s, find_loop(s, args.loop), args, tmp)
+            try:
+                clip = find_loop(s, args.loop)
+            except ValueError as error:
+                p.error(str(error))
+            n, rate = render(s, clip, args, tmp)
             s.close()
+        if args.verify:
+            try:
+                report = inspect_video(tmp, rate, n / rate)
+            except ValueError as error:
+                p.error(str(error))
+            if not report["timing_matches"] or report["size"] != args.size:
+                p.error("Encoded size or timing differs from the requested export")
+            report.update(
+                file=args.output.name, clip=clip["name"], motion_rate=str(rate)
+            )
         with tmp.open("rb") as f, args.output.open("xb") as out:
             shutil.copyfileobj(f, out)
+    if args.verify:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(f"{clip['name']}: {n} frames @ {rate} FPS, {args.size[0]}x{args.size[1]}")
 
 
 if __name__ == "__main__":

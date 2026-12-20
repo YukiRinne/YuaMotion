@@ -2,8 +2,8 @@
 
 import argparse
 import hashlib
+import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,14 +13,13 @@ FILES = (
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "YuaMotion.html",
+    "AGENTS.md",
     "toolkit.py",
     "安装工作流.cmd",
     "环境检测.cmd",
     "启动Zipzi.cmd",
     "docs/guide.md",
     "docs/release.md",
-    "docs/workflow.png",
     "tools/build_release.py",
     "tools/runtime.sha256",
     "tests/test_toolkit.py",
@@ -31,6 +30,11 @@ FILES = (
     "yua-motion/references/checks.md",
     "yua-motion/references/flow-mcp.md",
     "yua-motion/references/separation.md",
+    "yua-motion/scripts/run.py",
+    "yua-motion/scripts/workdir.py",
+    "yua-motion/scripts/setup.ps1",
+    "yua-motion/scripts/runtime_setup.py",
+    "yua-motion/scripts/upstream-lock.json",
     "yua-motion/scripts/inspect_psd.py",
     "yua-motion/scripts/inspect_rig.py",
     "yua-motion/scripts/check_loop.py",
@@ -48,6 +52,9 @@ def inventory(paths):
 
 
 def build(runtime, out):
+    sys.path.insert(0, str(ROOT / "yua-motion/scripts"))
+    from workdir import scratch_directory
+
     runtime = runtime.resolve(strict=True)
     items = {}
     for f in runtime.rglob("*"):
@@ -67,8 +74,8 @@ def build(runtime, out):
     source = {name: ROOT / name for name in FILES}
     manifest += inventory(source)
     out.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=out) as tmp:
-        archive = Path(tmp) / (NAME + ".zip")
+    with scratch_directory(out) as tmp:
+        archive = tmp / (NAME + ".zip")
         with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=3) as z:
             for name, file in sorted((source | items).items()):
                 z.write(file, f"{NAME}/{name}")

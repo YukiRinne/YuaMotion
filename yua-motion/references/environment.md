@@ -1,17 +1,39 @@
-# Windows x64 工具包与环境检测
+# 在 Codex 中选择运行环境
 
-## 使用入口
+从本次读取的 SKILL.md 所在目录定位脚本。保持用户项目为工作目录，使用绝对脚本路径。无需复制素材到技能目录。只规划动作、写建议或交接时不检测环境。
 
-解压 Windows 便携包到一个固定的、可写的短路径，例如 `D:\YuaMotion`。不要在压缩包内直接运行。首次运行“安装工作流”需要联网下载锁定依赖。已完成运行时安装的机器可以直接从“环境检测”开始。
+## 独立技能与源码
+
+1. 用可用的 Python 3.11+ 执行 `python -B -X utf8 "<技能目录>/scripts/run.py" doctor`。启动器依次查找技能旁的 `runtime-root.txt` 指向的便携包、仓库自带运行时、`CODEX_HOME/toolkits/yua-motion`、`CODEX_HOME/toolkits/zipzi-live-art`，最后使用启动它的解释器。`CODEX_HOME` 默认是 `~/.codex`。没有系统 Python 时，直接使用上述位置的 `runtime/python/python.exe` 启动脚本。
+2. 读取 JSON 中的 `python` 作为自定义制作脚本的解释器。`ready` 列出已实测的工具，`errors` 是逐项异常。任一项失败返回 1，其他可用项仍可执行。PSD 只要求 psd，工程只要求 rig，渲染需 render，视频复核用 video，导出并复核需要两者。检测不启动编辑器或 Chrome。
+3. 若缺少所需依赖且用户允许安装，Windows x64 上用 `python -B -X utf8 "<技能目录>/scripts/run.py" setup`。它按[锁定清单](../scripts/upstream-lock.json) 下载校验嵌入式 Python 和制作库，安装到 `CODEX_HOME/toolkits/yua-motion/runtime`，不覆盖已有目录，不写 MCP 配置。无需单独安装 SDK、FFmpeg 或全局 Python 包。没有可启动的 Python 时，直接用 PowerShell 执行 `& "<技能目录>/scripts/setup.ps1"`。该脚本先校验官方嵌入版 Python，再执行相同的 setup。完成后使用返回的 python 路径启动 run.py。再次运行只检查已有独立运行时。
+4. 只有执行在线拆图时才需要 Chrome DevTools MCP。优先用当前会话已有的服务，按 [Flow 操作步骤](flow-mcp.md) 验证。离线引擎与 Chrome、编辑器连接互相独立。
+
+网络较慢或多次安装时，可把当前进程的 `YUAMOTION_CACHE` 设为单独的可写绝对目录。安装器会保存校验通过的上游归档，重试时按文件名复用并重新验哈希。发现不匹配时停止，核对后换用空缓存目录。不要将缓存打入分发包。
+
+## 只安装或更新技能
+
+打开源码目录后，在仓库根目录运行 `python -B -X utf8 toolkit.py install-skill`。仅复制技能与许可，保留配置及已有的 runtime-root.txt。已解压便携包也可用 `& ./bootstrap/python/python.exe -B -X utf8 ./toolkit.py install-skill`。从 GitHub 直接安装时只需仓库的 yua-motion 子目录，无需根目录脚本。
+
+## 可选的 Windows x64 便携包
+
+完整解压到固定的可写目录。Codex 可在包根目录运行以下 PowerShell 命令，无需等待交互式窗口。用户只需离线制作时可跳过最后的 install，直接用包内 Python 启动技能。
+
+```powershell
+if (!(Test-Path -LiteralPath './runtime/python/python.exe')) {
+    & ./bootstrap/python/python.exe -I -B -X utf8 -c "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_module('bootstrap_runtime',run_name='__main__')" "$PWD"
+    if ($LASTEXITCODE) { throw '组件安装失败' }
+}
+& ./runtime/python/python.exe -B -X utf8 ./toolkit.py install
+```
 
 | 入口 | 作用 |
 |---|---|
 | 安装工作流.cmd | 校验包内文件，首次安装从上游下载并校验组件，将技能复制到 CODEX_HOME 下的 skills，默认使用用户目录中的 .codex。已有技能的同名文件先备份到 backups。检测到已有 Chrome DevTools MCP 时保留原配置，缺少时添加包内 MCP。新开 Codex 会话使用。 |
 | 环境检测.cmd | 检查本地组件、编辑器连接、MCP 握手和已打开的 Flow 页面。Chrome 可能要求确认连接，只在认可此次连接时允许。不会创建项目、填提示、上传或生成。 |
 | 启动Zipzi.cmd | 打开包内编辑器。已有 Zipzi 编辑器在运行时先复用当前实例。仅用离线引擎时无需打开。 |
-| YuaMotion.html | 在浏览器选择路线、执行方式、生成任务文本。页面本身不执行本机命令。 |
 
-## 助手如何检查
+## 便携包完整检查
 
 在已安装技能目录读取 `runtime-root.txt` 获取本机工具包根目录。若直接使用解压版，根目录就是 `yua-motion` 的上一级。以下 PowerShell 示例在工具包根目录运行。
 

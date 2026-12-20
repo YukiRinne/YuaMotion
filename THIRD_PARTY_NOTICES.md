@@ -2,7 +2,7 @@
 
 YuaMotion 自有代码和文档采用 [MIT](LICENSE)。公开 Windows ZIP 只分发 YuaMotion，以及原样解出的官方 **CPython 3.14.10 Windows x64 embeddable package**，保留其中的 [Python 许可](https://docs.python.org/release/3.14.10/license.html) 和第三方声明（见 ZIP 内的 bootstrap/python/LICENSE.txt）。CPython 对应源代码见 [3.14.10 官方下载页](https://www.python.org/downloads/release/python-31410/) 或 [CPython v3.14.10](https://github.com/python/cpython/tree/v3.14.10)。该 ZIP 的 SHA-256 与官方发布页一致，内含 python.exe 的 Windows 签名显示发布者为 Python Software Foundation。其嵌入式路径配置仅在用户本机生成的 runtime 里调整，用于加载本地 wheel，不修改 CPython 二进制。
 
-下表中的其他二进制文件 **不由 YuaMotion 托管或重新打包**。第一次安装直接从官方上游下载原始发行文件并逐个校验 [锁定清单](tools/upstream-lock.json) 中的 SHA-256。安装过程保留实际使用的组件许可；不安装全局 Python、Node.js，也不复制账号或浏览器数据。
+下表中的其他二进制文件 **不由 YuaMotion 托管或重新打包**。第一次安装直接从官方上游下载原始发行文件并逐个校验 [锁定清单](yua-motion/scripts/upstream-lock.json) 中的 SHA-256。安装过程保留实际使用的组件许可；不安装全局 Python、Node.js，也不复制账号或浏览器数据。
 
 | 组件 | 对应版本、源码与许可入口 |
 | --- | --- |

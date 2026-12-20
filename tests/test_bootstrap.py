@@ -1,31 +1,43 @@
 """Archive safety and portable manifest tests, without network calls."""
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import hashlib
+import sys
 import tarfile
 import unittest
+from pathlib import Path
 from zipfile import ZipFile
 
-from bootstrap_runtime import public_url, relative, untar_mcp, unzip
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "yua-motion/scripts"))
+from runtime_setup import public_url, relative, untar_mcp, unzip
+from workdir import scratch_directory
+
 from toolkit import verify_entries
 
 
 class PortableTests(unittest.TestCase):
     def test_download_host_allowlist(self):
         public_url("https://files.pythonhosted.org/packages/example.whl")
-        for url in ("http://www.python.org/a", "https://www.python.org.evil.invalid/a",
-                    "https://www.python.org@evil.invalid/a"):
+        for url in (
+            "http://www.python.org/a",
+            "https://www.python.org.evil.invalid/a",
+            "https://www.python.org@evil.invalid/a",
+        ):
             with self.assertRaises(ValueError):
                 public_url(url)
 
     def test_windows_archive_paths(self):
-        for name in ("../outside", "/outside", "C:/outside", "a\\outside", "a /outside"):
+        for name in (
+            "../outside",
+            "/outside",
+            "C:/outside",
+            "a\\outside",
+            "a /outside",
+        ):
             with self.assertRaises(ValueError):
                 relative(name)
 
     def test_zip_can_extract_known_wheel_files(self):
-        with TemporaryDirectory() as tmp:
+        with scratch_directory() as tmp:
             p = Path(tmp)
             z = p / "example.whl"
             with ZipFile(z, "w") as archive:
@@ -38,7 +50,7 @@ class PortableTests(unittest.TestCase):
             self.assertFalse((p / "lib/ex.exe").exists())
 
     def test_mcp_rejects_links(self):
-        with TemporaryDirectory() as tmp:
+        with scratch_directory() as tmp:
             p = Path(tmp)
             archive = p / "bad.tgz"
             with tarfile.open(archive, "w:gz") as t:
@@ -50,7 +62,7 @@ class PortableTests(unittest.TestCase):
                 untar_mcp(archive, p / "out")
 
     def test_manifest_refuses_outside_runtime_and_tampering(self):
-        with TemporaryDirectory() as tmp:
+        with scratch_directory() as tmp:
             base = Path(tmp).resolve()
             runtime = base / "runtime"
             runtime.mkdir()

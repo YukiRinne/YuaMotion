@@ -9,16 +9,16 @@ import sys
 import tomllib
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "yua-motion/scripts"))
+from workdir import scratch_directory
 
 
 class InstallerTests(unittest.TestCase):
     def setUp(self):
-        temp = TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve() / "中文 & kit"
+        temp = self.enterContext(scratch_directory())
+        self.root = temp / "中文 & kit"
         self.home = self.root.parent / "codex-home"
         self.home.mkdir()
         self.config = self.home / "config.toml"
@@ -115,7 +115,3 @@ class DocumentationTests(unittest.TestCase):
                         self.assertIn(
                             anchor, [h.lower().replace(" ", "-") for h in headings]
                         )
-        for link in re.findall(
-            r'href="([^"]+)"', (ROOT / "YuaMotion.html").read_text(encoding="utf8")
-        ):
-            self.assertTrue((ROOT / link).is_file(), link)

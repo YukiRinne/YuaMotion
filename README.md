@@ -1,52 +1,39 @@
 # YuaMotion
 
-**从一张立绘到可编辑的 Zipzi 动画。** 用 Codex 规划动作和图层，用 Google Flow 拆图，在 Zipzi 里完成骨骼绑定、物理跟随和循环导出。已有分层 PSD 或 Zipzi 工程时，可以直接从中途开始。
+**在 Codex 里发素材、说动作，拿到能继续编辑的 Zipzi 工程。** 支持从单张立绘、分层 PSD 或已有工程开始，也能根据参考视频制作动作、局部返修和检查循环。
 
-[使用教程](docs/guide.md) · [环境检测](yua-motion/references/environment.md) · [命令行工具](yua-motion/references/checks.md) · [第三方组件](THIRD_PARTY_NOTICES.md) · [MIT](LICENSE)
+> 用 $yua-motion 把这份 PSD 做成 4 秒循环。加呼吸、眨眼和迎面微风，手和背景保持不动。另存可编辑工程和 60 FPS 预览。
 
-![YuaMotion 离线任务单页面，展示循环壁纸路线、制作阶段和可复制的 Codex 指令](docs/workflow.png)
+## 在 Codex 里开始
 
-## 先选一个入口
+**已下载仓库**　用 Codex 打开项目根目录，附上素材或给出路径，直接说“用 YuaMotion 把这张立绘做成循环壁纸”。[仓库入口](AGENTS.md) 会引导 Codex 读取[技能](yua-motion/SKILL.md)，当前会话就能开始。
 
-| 手里有什么 | 可以从哪里开始 | 适合先看什么 |
-| --- | --- | --- |
-| 一张 PNG 或 JPG | 在 Codex 中规划哪些部分需要独立运动，按需用 Flow 拆图 | 原图与 PSD 重合成对照 |
-| 分层 PSD | 检查图层、透明度与遮挡，直接进入 Zipzi | 两端极限姿态和第一轮预览 |
-| 角色图和动作参考片 | 按时间戳拆解点头、抬手、表情切换，再做绑定 | 原片和新动作同时间对照 |
-| 已有 `.zipzi` 工程 | 读取动作、物理和网格，导出或局部返修 | 跨循环边界的四帧和连续播放 |
+**在任意项目使用**　把下面这句话发给 Codex，安装一次即可。已有本地源码时也可以直接说“把这个项目的技能安装到 Codex，保留现有配置”。
 
-## 快速开始
+> 帮我从 https://github.com/YukiRinne/YuaMotion/tree/main/yua-motion 安装 yua-motion 技能，复用已有的 Zipzi 环境，保留我的 MCP 设置。
 
-只需要任务单或技能？下载源码后可直接打开 [YuaMotion.html](YuaMotion.html) 离线生成任务单，或将整个 `yua-motion` 目录复制到 `CODEX_HOME/skills`（默认 `~/.codex/skills`），新开 Codex 会话使用已有工具。
+在素材目录新开会话，输入 `$yua-motion` 和需求。后续直接说“风再大一点，眨眼保留上一版”即可。
 
-### Windows x64 便携包
+**已有独立技能包**　将 `yua-motion.zip` 交给 Codex，告诉它“安装这里的技能，保留已有配置”。解压后应为 `skills/yua-motion/SKILL.md`。
 
-1. 在 [GitHub Releases](https://github.com/YukiRinne/YuaMotion/releases) 下载 **`YuaMotion-Windows-x64.zip`**，完整解压到固定目录，例如 `D:\YuaMotion`。另有同名 `.sha256` 校验文件。GitHub 的源码 ZIP 与便携包不同。
-2. 安装好 Codex 后，双击 **`安装工作流.cmd`**。首次安装会在线下载并校验所需组件，之后本地制作无需重复下载。完成后新开 Codex 会话。需要 Flow 时，用 Chrome 登录 Google Flow，打开项目。需要在编辑器中预览时，双击 **`启动Zipzi.cmd`**。
-3. 双击 **`环境检测.cmd`**。在 Codex 中打开自己的素材文件夹，复制下面的指令先试一次。
+## 一句话从不同阶段开始
 
-```text
-用 $yua-motion 查看素材目录里的立绘。设计一个 4 秒循环，包含呼吸、眨眼和发梢轻摆。
-先列最小拆图清单、每个部件的支点和需要补画的区域。只做规划，不上传、不生成。
-```
+| 手头的素材 | 可以直接对 Codex 说 |
+|---|---|
+| 原画 | 这张图只需要眨眼和发梢轻摆，先告诉我最少拆哪些层，不上传。 |
+| 分层 PSD | 用这份 PSD 做动态立绘，保留眼睛差分和衣摆物理，只交工程。 |
+| 原画和参考片 | 按视频第 2 到第 5 秒的动作做，先对照抬手最高点，外观以原画为准。 |
+| Zipzi 工程 | 第 83 帧手腕被拉长了，只修这一处，别动呼吸和眨眼。 |
+| 已有循环 | 导出 Breeze 动作，沿用原帧率，检查首尾接缝和总帧数。 |
 
-确认拆图范围后，按[第一次完整制作](docs/guide.md#第一次完整制作)继续。也可以双击 **`YuaMotion.html`** 选择“规律循环壁纸”或“参考片动作”，填写路径后复制任务单。
+## 什么时候需要额外工具
 
-## 选择谁来拆图
+- **规划和诊断建议**可以直接对话。实际读写 PSD、Zipzi 或视频时，Codex 可先检查并复用本机工具。Windows x64 上，即便没有系统 Python，Codex 也能通过技能内的 PowerShell 脚本安装和校验本地制作依赖。已有兼容环境可离线使用。
+- **在线拆图**仅在需要并获授权时通过 Chrome DevTools MCP 操作 Google Flow，上传指定素材，可能消耗额度。已有合格 PSD 可直接绑定。想交给其他工具时，直接说“拆图交给反重力”，取回 PSD 后继续。
+- **需要完整编辑器和浏览器工具**时，可选用 Windows x64 便携包。首次安装联网，之后离线引擎可独立工作。技能不包含角色素材，生成质量需要结合实际画面、极限姿态和连播检查。
 
-- **同一工具完成**　当前助手通过 Chrome DevTools MCP 操控 Chrome，在 Google Flow 选择 Nano Banana 3，处理图层后继续制作 Zipzi 工程。
-- **跨工具交接**　当前助手生成独立拆图任务单，交给反重力等工具执行。拿到 PSD 后回到 Codex 检查并继续绑定。接收方无需安装 YuaMotion。
+[使用示例](docs/guide.md) · [运行环境](yua-motion/references/environment.md) · [脚本用法](yua-motion/references/checks.md) · [构建与测试](docs/release.md)
 
-任务单页面只在本地生成文字。实际拆图会把指定素材上传到 Google Flow，可能消耗账号额度。使用已有 PSD 可以跳过这一步。浏览器、Codex 和 Google 账号需自行准备。
-
-## 能力范围
-
-YuaMotion 包含 Codex 技能 **`$yua-motion`**、任务单页面、安装与检测入口，以及 PSD 清点、工程检查、循环导出和视频检查脚本。拆图方案、骨骼权重和动作曲线由助手按素材制作，实际效果需要结合极限姿态和预览判断。
-
-便携包把 Python、Zipzi、Node.js、Chrome DevTools MCP 和视频工具放在同一目录；不要求全局安装 Python 或 Node.js。单轮脚本按工程原有帧率输出无声 H.264 MP4。新作可直接按 60 FPS 制作，4 秒一轮对应 240 帧。透明输出、音乐版与多镜头合成需另外指定。
-
-## 源码与许可
-
-直接打开仓库里的 [YuaMotion.html](YuaMotion.html) 即可在本地生成任务单。构建 Windows 包、运行测试及发布前检查见[维护指南](docs/release.md)。
+## 许可
 
 YuaMotion 自有代码和文档采用 [MIT 许可证](LICENSE)。第三方组件各自适用其许可证。已定位 [Zipzi Editor 0.8.0-alpha.2 的上游二进制及对应源码包](https://github.com/getzipzi/zipzi-2d/releases/tag/v0.8.0-alpha.2)。公开便携包不再重新分发 FFmpeg 和 OpenCV 的视频二进制：首次安装从上游直接获取，经 SHA-256 校验后解压到本机。组件清单和上游入口见[第三方说明](THIRD_PARTY_NOTICES.md)。

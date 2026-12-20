@@ -309,7 +309,7 @@ def verify_entries(manifest, base=None, within=None):
     base = base or ROOT
     if not manifest.is_file():
         raise RuntimeError(
-            "这里是源码目录。请解压 Releases 中的 YuaMotion-Windows-x64.zip 后运行安装。"
+            "缺少便携包清单。从源码只安装 Codex 技能时请使用 toolkit.py install-skill。"
         )
     entries = manifest.read_text(encoding="utf8").splitlines()
     if not entries:
@@ -329,7 +329,10 @@ def verify_entries(manifest, base=None, within=None):
 
 def verify():
     verified = verify_entries(ROOT / "SHA256SUMS.txt")
-    if ROOT / "bootstrap_runtime.py" in verified and ROOT / "bootstrap/python/python.exe" in verified:
+    if (
+        ROOT / "bootstrap_runtime.py" in verified
+        and ROOT / "bootstrap/python/python.exe" in verified
+    ):
         verified |= verify_entries(R / "YuaMotion-runtime.sha256", within=R)
     missing = {SKILL / "SKILL.md", NODE, MCP, EDITOR} - verified
     if missing:
@@ -338,16 +341,50 @@ def verify():
     return verified
 
 
-def install():
-    verified = verify()
-    before, existing = config_state()
+def standalone_files():
+    """Use the same explicit file list as the skill ZIP, including for source installs."""
+    manifest = ROOT / "SHA256SUMS.txt"
+    verified = verify_entries(manifest) if manifest.exists() else None
+    if verified is not None and ROOT / "tools/build_release.py" not in verified:
+        raise RuntimeError("便携包清单缺少打包文件列表。")
+    if verified is None and (ROOT / "bootstrap").exists():
+        raise RuntimeError("便携包缺少校验清单，请重新解压。")
+    sys.path.insert(0, str(ROOT / "tools"))
+    from build_release import FILES
+
+    files = {}
+    for name in FILES:
+        if not name.startswith("yua-motion/") and name != "LICENSE":
+            continue
+        path = ROOT / name
+        if not path.is_file() or path.resolve() != path:
+            raise ValueError(f"技能文件缺失或为链接 {name}")
+        if verified is not None and path not in verified:
+            raise ValueError(f"便携包清单未包含 {name}")
+        relative = Path("LICENSE") if name == "LICENSE" else path.relative_to(SKILL)
+        files[relative] = path
+    return files
+
+
+def install(skill_only=False):
+    if skill_only:
+        files = standalone_files()
+    else:
+        verified = verify()
+        before, existing = config_state()
+        files = {
+            p.relative_to(SKILL): p
+            for p in sorted(verified)
+            if p.is_relative_to(SKILL) and p.name != "runtime-root.txt"
+        }
     target = HOME / "skills" / SKILL.name
     marker = target / "runtime-root.txt"
     if target.resolve() == SKILL.resolve():
         raise RuntimeError("请将工具包解压到 Codex 技能目录外再安装")
-    files = sorted(
-        p for p in verified if p.is_relative_to(SKILL) and p.name != "runtime-root.txt"
-    )
+    for relative in files:
+        path = target / relative
+        if path.resolve() != path or (path.exists() and not path.is_file()):
+            raise ValueError(f"安装目标存在链接或非文件，请检查 {path}")
     backups = (
         HOME / "backups" / ("yua-motion-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     )
@@ -365,13 +402,16 @@ def install():
             f.write(data)
         temp.replace(path)
 
-    if not existing:
+    if not skill_only and not existing:
         after = before + b"\n" + config_text().encode("utf8")
         tomllib.loads(after.decode("utf-8-sig"))
-    for f in files:
-        save(target / f.relative_to(SKILL), f.read_bytes())
-    save(marker, (str(ROOT) + "\n").encode("utf8"))
-    if existing:
+    for relative, source in files.items():
+        save(target / relative, source.read_bytes())
+    if not skill_only:
+        save(marker, (str(ROOT) + "\n").encode("utf8"))
+    if skill_only:
+        print("已保留已有 Codex 配置和工具路径。")
+    elif existing:
         print("保留已有 Chrome DevTools MCP 配置。")
     else:
         if (CONFIG.read_bytes() if CONFIG.exists() else b"") != before:
@@ -381,20 +421,24 @@ def install():
     if backups.exists():
         print("修改前备份", backups)
     print("技能已安装到", target)
-    print("请保留工具包的当前位置。重新打开 Codex 会话后使用 $yua-motion。")
+    if not skill_only:
+        print("请保留工具包的当前位置。")
+    print("重新打开 Codex 会话后使用 $yua-motion。")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("check", "install", "verify", "mcp-config"))
+    parser.add_argument(
+        "action", choices=("check", "install", "install-skill", "verify", "mcp-config")
+    )
     parser.add_argument("--browser", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         if args.action == "check":
             sys.exit(check(args.browser, args.json))
-        elif args.action == "install":
-            install()
+        elif args.action in ("install", "install-skill"):
+            install(skill_only=args.action == "install-skill")
         elif args.action == "verify":
             verify()
         else:
